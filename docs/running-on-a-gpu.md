@@ -1,10 +1,10 @@
 # Running on a GPU with RunPod
 
-**Pod:** one 48 GB card (A40, L40S or RTX A6000), on-demand, not spot: runs don't resume from
-checkpoints yet. Peak memory should be about 12.5 GB (simulated; the pilot measures it), and a 0.5B model
+**Pod:** one card with 24 GB or more (RTX A5000, A40), on-demand, not spot: runs don't resume from
+checkpoints yet. Peak memory is 13.0 GB (measured on an RTX A5000), and a 0.5B model
 under HF `generate` is limited by per-token latency, not FLOPs, so an A100/H100 costs 2–4x more
-for little speedup. A 24 GB card (RTX 4090, L4) should fit too, but we haven't run on one yet: check
-`memory/peak_gb` in the pilot. Any recent "RunPod PyTorch" template works (uv installs
+for little speedup. An A5000 takes about as long as an A40 (2 h 20 min to train, 40 min to score) and
+costs less. Any recent "RunPod PyTorch" template works (uv installs
 its own torch; the template only needs to supply the NVIDIA driver). **Filter hosts by CUDA
 version ≥ 13.0** when deploying: `uv.lock` pins a CUDA 13 torch build, which needs driver ≥ 580,
 and on older hosts `torch.cuda.is_available()` is False (`gpu_setup.sh` fails fast if so). Set the container disk to
@@ -16,7 +16,7 @@ Storage, in a data center that has your GPU in stock, and attach it to every pod
 (choosing it when you deploy limits the GPU list to that data center). Don't add a pod volume. A pod
 volume belongs to one physical host: if that host's GPUs are taken when you come back, the pod can't
 restart and its results are stuck there (see [What went wrong](../README.md#what-went-wrong)). A network volume can be mounted by
-any pod in its data center, including a cheap CPU pod. So the caches carry over to the next pod, and
+any pod in its data center, including a cheap CPU pod if it has any (CA-MTL-1 had none on 2026-12-26). So the caches carry over to the next pod, and
 you can terminate pods instead of stopping them.
 
 RunPod won't create a network volume with less than $5 in the account (seen on 2026-12-24). Below
