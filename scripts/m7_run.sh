@@ -39,5 +39,6 @@ rm -f DONE
 uv run train "${ARGS[@]}" 2>&1 | tee train.log
 if [[ -n "${PILOT:-}" ]]; then exit 0; fi
 CKPT=$(ls -td "checkpoints/$NAME"-* | head -1)
-uv run evaluate run --model "$CKPT" --label "$NAME" --samples "$SAMPLES" 2>&1 | tee eval.log
+# --device cuda: stop if the GPU is gone. The default, auto, would score on the CPU for days.
+uv run evaluate run --model "$CKPT" --label "$NAME" --samples "$SAMPLES" --device cuda 2>&1 | tee eval.log
 touch DONE

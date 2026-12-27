@@ -240,4 +240,28 @@ export const JOURNAL: JournalEntry[] = [
       "TRL passed but came in below all three of our seeds on both scores, and one run can't say whether that gap is real. The greedy range is wide enough that every Dr. GRPO and DAPO-lite run falls inside it too, so the first test is the stronger evidence.",
     links: [{ label: "The run", href: "/run?id=m5-trl-s0-20261224-152424-caa9af" }, PR(13), PR(14)],
   },
+  {
+    id: "no-format-three-seeds",
+    date: "2026-12-27",
+    topic: "Comparing recipes",
+    title: "The format reward seems to teach the model to finish its answer",
+    body: [
+      "We ran two more seeds without the 0.1 reward for boxing an answer, so there are now three with it and three without. The model's single best answer is right just as often: 53.9% without the reward, 53.6% with it.",
+      "Randomly sampled answers got slightly worse. 46.1% are right without the reward, against 47.1% with it, and all three seeds are below all three vanilla ones. More of them also hit the 512-token limit before finishing: 6.7%, against 4.4%. Among the answers that do finish, the two are level, at 49.4% and 49.2%.",
+      "That fits what we saw in the training groups on 22 December. Where no answer was right, the reward mostly favoured the ones that finished in time. Take it away and the model still learns the maths, but it runs out of room more often.",
+      "It took two nights. On the first, PyTorch couldn't reach the GPU when scoring began, and our code quietly used the CPU instead. The pod spent six and a half hours on a job that would have taken days, and seed 2 never started. The script now stops with an error if there is no GPU.",
+    ],
+    figures: [
+      { value: "+0.3 pts", label: "greedy, without the reward vs with it; 95% CI −0.8 to +1.4" },
+      { value: "−0.9 pts", label: "right with one sampled answer; 95% CI −1.8 to −0.1" },
+      { value: "+2.3 pts", label: "sampled answers cut off at the limit; 95% CI +0.1 to +4.4" },
+    ],
+    caveat:
+      "The drop is close to the edge of what three seeds can show: p is 0.04, or 0.13 if the runs are paired by seed, and we checked several measures. We only looked at finished answers after seeing the drop. Seeds 1 and 2 also ran on a different GPU, with newer code that rounds differently.",
+    links: [
+      { label: "Seed 1", href: "/run?id=m7-no-format-s1-20261226-001741-6114a7" },
+      { label: "Seed 2", href: "/run?id=m7-no-format-s2-20261227-005919-b08ac9" },
+      PR(16),
+    ],
+  },
 ];

@@ -20,4 +20,5 @@ uv run evaluate compare evals/base evals/<run_a> evals/<run_b> evals/<run_c> \
 - Output goes to `evals/<label>/`: `problems.parquet` (one row per problem, greedy text
   included) and `summary.json`.
 - Cost: greedy takes ~2 min per model on an A40 and ~15 min on an M-series Mac. pass@16 is
-  ~21k completions per model (~30 min on an A40), so run it on the GPU.
+  ~21k completions per model (~35 min on an A40 or RTX A5000), so run it on the GPU. Pass
+  `--device cuda` there: the default falls back to the CPU if the GPU can't be reached.

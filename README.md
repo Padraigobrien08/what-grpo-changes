@@ -50,20 +50,27 @@ runs cost $8.82 of GPU.
 
 **Does the format reward matter?** In 116 of the 215 logged vanilla groups with no right answer, the
 0.1 reward for boxing an answer was the only thing separating the samples. The `no-format` variant
-(`task.params.format_weight=0.0`) drops it. One seed so far, all 1319 test problems:
+(`task.params.format_weight=0.0`) drops it. Three seeds each, all 1319 test problems:
 
-| | Base | Vanilla GRPO (3 seeds) | `no-format` (seed 0) |
-|---|---|---|---|
-| pass@1 | 31.7 | 46.9, 47.5, 46.8 | 46.6 |
-| Greedy | 47.6 | 53.1, 54.1, 53.6 | 53.7 |
-| Greedy answers with a valid box | 94.1 | 97.7, 97.9, 97.0 | 97.0 |
+| | Base | Vanilla GRPO | `no-format` | Difference, Welch 95% CI |
+|---|---|---|---|---|
+| Greedy | 47.6 | 53.1, 54.1, 53.6 | 53.7, 54.3, 53.8 | +0.3 [−0.8, +1.4] |
+| pass@1 | 31.7 | 46.9, 47.5, 46.8 | 46.6, 45.8, 46.0 | −0.9 [−1.8, −0.1] |
+| pass@16 | 79.0 | 85.1, 85.8, 85.0 | 85.4, 84.9, 85.7 | +0.1 [−0.9, +1.1] |
+| Sampled answers cut off at 512 tokens | 9.8 | 4.0, 4.3, 5.0 | 5.5, 7.0, 7.5 | +2.3 [+0.1, +4.4] |
 
-Dropping it made no visible difference. Against vanilla seed 0, paired by problem, greedy changes by
-+0.6 points (95% CI [−1.6, +2.9]) and pass@1 by −0.3 ([−1.1, +0.4]). The model learns to box anyway,
-because an unboxed answer never counts as correct, so what this removes is the reward for boxing a
-wrong one. pass@1 is just below all three vanilla seeds, so a small cost isn't ruled out; that needs
-seeds 1 and 2. The comparison with base is in `report/m7-no-format.json`. Pilot and run cost $2.64 of
-GPU. `PILOT=1 bash scripts/m7_run.sh no-format 1` is a 20-step check without scoring.
+Greedy accuracy doesn't change. pass@1 drops by about a point, and the reason seems to be answers that
+run out of room: more of them are cut off, and a cut-off answer is almost always wrong. Among sampled
+answers that finish, both recipes get about the same share right (49.2% and 49.4%). So the format
+reward seems to have taught the model to finish, not to do better maths. Most of the gain over base
+doesn't need it: pass@1 still rises by 14.4 points.
+
+The drop is suggestive, not settled. p is 0.04 for pass@1 with three seeds a side, we looked at several
+measures, and pairing the runs by seed gives p = 0.13. We looked at finished answers only after seeing
+the drop. `no-format` seeds 1 and 2 also ran on a different GPU (RTX A5000) and with chunked
+log-probabilities, which change rounding but not the method. The comparison with base is in
+`report/m7-no-format.json`. The three runs cost about $6.30 of GPU, $1.75 of it on a night of scoring on the
+CPU by mistake (see below).
 
 ### Does it match an existing implementation?
 
@@ -119,6 +126,9 @@ GPU runs on RunPod:
 - **Runs need provenance.** A file copy onto the pod has no git history, so a run couldn't record
   its commit. The pod now clones the repo, and every run records `git_sha`. Also, the `ssh.runpod.io` proxy can't rsync, so use the
   pod's exposed TCP port.
+- **Scoring ran on the CPU overnight.** PyTorch couldn't reach the GPU when scoring began, and
+  `evaluate --device auto` quietly fell back to the CPU, where scoring would have taken days. The pod ran for
+  6.5 hours until its time limit. `m7_run.sh` now passes `--device cuda`, so it stops with an error.
 - **Results stuck on a busy host.** The seed 2 pods for Dr. GRPO and DAPO-lite wrote to pod volumes and stopped
   themselves after training. A pod volume lives on one physical host, and when its GPUs were all
   rented out, the pods couldn't restart, not even without a GPU, so the results were out of reach

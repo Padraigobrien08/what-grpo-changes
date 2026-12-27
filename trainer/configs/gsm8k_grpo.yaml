@@ -23,8 +23,8 @@ algo:
 train:
   steps: 300
   prompts_per_step: 16
-  # Sequences per forward/backward. Peak memory is about 12.5 GB at 8, 14.6 at 16 and 18.8 at 32
-  # (simulated, not yet measured on a GPU). Changing it changes only speed and rounding.
+  # Sequences per forward/backward. Peak memory is 13.0 GB at 8 (RTX A5000), and about 14.6
+  # at 16 and 18.8 at 32 (simulated). Changing it changes only speed and rounding.
   micro_batch_size: 8
   lr: 1.0e-6
   warmup_steps: 10
