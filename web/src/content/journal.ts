@@ -261,6 +261,7 @@ export const JOURNAL: JournalEntry[] = [
     links: [
       { label: "Seed 1", href: "/run?id=m7-no-format-s1-20261226-001741-6114a7" },
       { label: "Seed 2", href: "/run?id=m7-no-format-s2-20261227-005919-b08ac9" },
+      PR(16),
     ],
   },
 ];
